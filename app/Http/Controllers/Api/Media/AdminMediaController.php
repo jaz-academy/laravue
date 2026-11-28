@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\MediaProject;
 use App\Models\MediaTask;
 use App\Models\User;
+use App\Services\MediaFormatter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 

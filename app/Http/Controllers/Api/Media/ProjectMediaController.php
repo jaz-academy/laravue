@@ -194,6 +194,7 @@ class ProjectMediaController extends Controller
             if ($request->has('mentorId')) {
                 $mentor = $this->resolveUser($request->mentorId);
                 $project->mentor_id = $mentor?->id;
+                $project->admin_teacher_id = $mentor?->admin_teacher_id;
             }
 
             if ($request->has('projectManagerId')) {

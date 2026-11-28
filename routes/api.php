@@ -139,7 +139,7 @@ Route::group(['prefix' => 'media'], function () {
 
     // Projects
     Route::post('projects', [ProjectMediaController::class, 'store']);
-    Route::put('projects/{id}', [ProjectMediaController::class, 'update']);
+    Route::match(['put', 'post'], 'projects/{id}', [ProjectMediaController::class, 'update']);
     Route::delete('projects/{id}', [ProjectMediaController::class, 'destroy']);
 
     // Blogs
