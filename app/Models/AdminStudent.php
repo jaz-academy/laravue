@@ -117,4 +117,9 @@ class AdminStudent extends Model
     {
         return $this->hasMany(PaymentSaving::class);
     }
+
+    public function formalReports()
+    {
+        return $this->hasMany(FormalReport::class, 'admin_student_id');
+    }
 }

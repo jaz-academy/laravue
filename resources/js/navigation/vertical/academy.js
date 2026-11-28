@@ -54,9 +54,11 @@ export default [
             { title: 'Competence', to: 'academy-assessment-competence' },
             { title: 'Scores', to: 'academy-assessment-scores' },
             { title: 'Edit', to: { name: 'academy-assessment-scores-edit-id', params: { id: 'new' } } },
+            { title: 'Upload E-Rapor', to: 'academy-assessment-formal-report' },
           ] : []
       ),
 
+      { title: 'E-Rapor', to: 'academy-assessment-formal-report-view' },
       { title: 'Report', to: { name: 'academy-assessment-report-id-semester', params: { id: currentUser.value?.admin_student_id || 3, semester: 'last' } } },
       { title: 'Reflection', to: 'academy-assessment-reflection' },
     ],

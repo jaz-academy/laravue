@@ -280,7 +280,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/mail/send', [\App\Http\Controllers\MailController::class, 'send']);
     Route::get('/mail/{folder}/{uid}', [\App\Http\Controllers\MailController::class, 'show']);
     Route::delete('/mail/{folder}/{uid}', [\App\Http\Controllers\MailController::class, 'destroy']);
+
+    // Formal Reports API (Teacher / Admin & Student)
+    Route::apiResource('formal-reports', \App\Http\Controllers\academy\FormalReportController::class);
+    Route::get('formal-reports-student/{studentId}', [\App\Http\Controllers\academy\FormalReportController::class, 'studentSummary']);
 });
+
+// Stream merged PDF for viewing in browser tab
+Route::get('formal-reports/stream/{studentId}/{unit}', [\App\Http\Controllers\academy\FormalReportController::class, 'streamMergedPdf']);
 
 // OAuth2 / OpenID Connect UserInfo Endpoint (RFC 6749)
 Route::middleware('auth:api')->get('/oauth/user', [\App\Http\Controllers\OAuth\OAuthUserController::class, 'user']);
