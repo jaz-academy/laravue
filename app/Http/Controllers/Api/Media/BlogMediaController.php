@@ -301,19 +301,30 @@ class BlogMediaController extends Controller
         }
 
         try {
-            $comments = MediaBlogComment::with('user')
+            $comments = MediaBlogComment::with(['user.adminStudent', 'user.adminTeacher'])
                 ->where('media_blog_id', $blog->id)
                 ->orderByDesc('created_at')
                 ->get();
 
             $data = $comments->map(function ($c) {
+                $u = $c->user;
+                $student = $u?->adminStudent;
+                $teacher = $u?->adminTeacher;
+                $rawImage = $student?->image ?: ($teacher?->image ?: ($u?->image ?: null));
+
                 return [
                     'id' => (string) ($c->mongodb_id ?: $c->id),
                     'content' => $c->content,
                     'createdAt' => $c->created_at?->toISOString(),
                     'author' => [
-                        'name' => $c->user?->name ?: 'Anonim',
-                        'image' => $c->user?->image ?: '',
+                        'id' => $u ? (string) ($u->mongodb_id ?: $u->id) : '',
+                        '_id' => $u ? (string) ($u->mongodb_id ?: $u->id) : '',
+                        'name' => $u?->name ?: 'Anonim',
+                        'username' => $u?->username ?: ($student?->nickname ?: ''),
+                        'image' => MediaFormatter::formatAvatarUrl($rawImage) ?: '/no-photo.png',
+                        'student_id' => $student?->id ?: $u?->admin_student_id,
+                        'teacher_id' => $teacher?->id ?: $u?->admin_teacher_id,
+                        'role' => $u?->role,
                     ],
                 ];
             });
@@ -353,6 +364,10 @@ class BlogMediaController extends Controller
 
             $blog->increment('reviews_count');
 
+            $student = $user->adminStudent;
+            $teacher = $user->adminTeacher;
+            $rawImage = $student?->image ?: ($teacher?->image ?: ($user->image ?: null));
+
             return response()->json([
                 'success' => true,
                 'data' => [
@@ -360,8 +375,14 @@ class BlogMediaController extends Controller
                     'content' => $comment->content,
                     'createdAt' => $comment->created_at?->toISOString(),
                     'author' => [
+                        'id' => (string) ($user->mongodb_id ?: $user->id),
+                        '_id' => (string) ($user->mongodb_id ?: $user->id),
                         'name' => $user->name,
-                        'image' => $user->image ?: '',
+                        'username' => $user->username ?: ($student?->nickname ?: ''),
+                        'image' => MediaFormatter::formatAvatarUrl($rawImage) ?: '/no-photo.png',
+                        'student_id' => $student?->id ?: $user->admin_student_id,
+                        'teacher_id' => $teacher?->id ?: $user->admin_teacher_id,
+                        'role' => $user->role,
                     ],
                 ],
             ]);

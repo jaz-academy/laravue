@@ -144,7 +144,7 @@ Route::group(['prefix' => 'media'], function () {
 
     // Blogs
     Route::post('blogs', [BlogMediaController::class, 'store']);
-    Route::put('blogs/{id}', [BlogMediaController::class, 'update']);
+    Route::match(['put', 'post'], 'blogs/{id}', [BlogMediaController::class, 'update']);
     Route::delete('blogs/{id}', [BlogMediaController::class, 'destroy']);
     Route::post('blogs/{id}/like', [BlogMediaController::class, 'toggleLike']);
     Route::post('blogs/{id}/comments', [BlogMediaController::class, 'addComment']);

@@ -295,9 +295,15 @@ class MediaFormatter
     public static function formatBlog($blog, $currentUserId = null): array
     {
         $author = $blog->user;
+        $student = $author?->adminStudent;
+        $teacher = $author?->adminTeacher;
+        $rawAvatar = $student?->image ?: ($teacher?->image ?: ($blog->author_avatar ?: ($author ? $author->image : null)));
         $resolvedAuthorName = $blog->author_name ?: ($author ? $author->name : 'Tim Jazmedia');
-        $resolvedAuthorAvatar = self::formatAvatarUrl($blog->author_avatar ?: ($author ? $author->image : null));
+        $resolvedAuthorAvatar = self::formatAvatarUrl($rawAvatar) ?: '/no-photo.png';
         $resolvedAuthorId = $blog->user_id ? (string) $blog->user_id : null;
+        $resolvedAuthorUsername = $author?->username ?: ($student?->nickname ?: '');
+        $resolvedStudentId = $student?->id ?: $author?->admin_student_id;
+        $resolvedTeacherId = $teacher?->id ?: $author?->admin_teacher_id;
 
         $likedBy = $blog->userLikes->map(function ($u) {
             return (string) $u->id;
@@ -315,7 +321,7 @@ class MediaFormatter
             'slug' => $blog->slug ?: '',
             'excerpt' => $blog->excerpt ?: '',
             'content' => $blog->content ?: '',
-            'image' => $blog->image ?: '',
+            'image' => $blog->image ?: '/no-photo.png',
             'category' => $blog->category ?: 'General',
             'date' => $blog->date ?: '',
             'readTime' => $blog->read_time ?: '3 min read',
@@ -325,6 +331,10 @@ class MediaFormatter
             'authorId' => $resolvedAuthorId,
             'authorName' => $resolvedAuthorName,
             'authorAvatar' => $resolvedAuthorAvatar,
+            'authorUsername' => $resolvedAuthorUsername,
+            'student_id' => $resolvedStudentId,
+            'teacher_id' => $resolvedTeacherId,
+            'authorRole' => $author?->role >= 3 ? 'admin' : ($teacher ? 'mentor' : ($student ? 'student' : 'user')),
             'status' => $blog->status ?: 'PUBLISHED',
             'likedBy' => $likedBy,
             'isLikedByMe' => $isLikedByMe,
