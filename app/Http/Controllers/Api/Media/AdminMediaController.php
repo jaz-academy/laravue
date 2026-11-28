@@ -73,9 +73,12 @@ class AdminMediaController extends Controller
 
         $request->validate(['role' => 'required|string']);
 
-        $user = User::where('id', is_numeric($id) ? (int)$id : 0)
-            ->orWhere('mongodb_id', $id)
-            ->first();
+        $user = User::where(function ($q) use ($id) {
+            if (is_numeric($id)) {
+                $q->where('id', (int) $id);
+            }
+            $q->orWhere('mongodb_id', (string) $id);
+        })->first();
 
         if (!$user) {
             return response()->json(['success' => false, 'error' => 'User not found'], 404);
@@ -110,9 +113,12 @@ class AdminMediaController extends Controller
             return response()->json(['success' => false, 'error' => 'Unauthorized'], 403);
         }
 
-        $user = User::where('id', is_numeric($id) ? (int)$id : 0)
-            ->orWhere('mongodb_id', $id)
-            ->first();
+        $user = User::where(function ($q) use ($id) {
+            if (is_numeric($id)) {
+                $q->where('id', (int) $id);
+            }
+            $q->orWhere('mongodb_id', (string) $id);
+        })->first();
 
         if (!$user) {
             return response()->json(['success' => false, 'error' => 'User not found'], 404);

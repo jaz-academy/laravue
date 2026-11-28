@@ -31,24 +31,37 @@ class TaskMediaController extends Controller
 
     protected function resolveTask($id)
     {
+        if (!$id) return null;
         return MediaTask::with($this->defaultTaskRelations)
-            ->where('id', $id)
-            ->orWhere('mongodb_id', $id)
+            ->where(function ($q) use ($id) {
+                if (is_numeric($id)) {
+                    $q->where('id', (int) $id);
+                }
+                $q->orWhere('mongodb_id', (string) $id);
+            })
             ->first();
     }
 
     protected function resolveProject($id)
     {
-        return MediaProject::where('id', $id)
-            ->orWhere('mongodb_id', $id)
-            ->first();
+        if (!$id) return null;
+        return MediaProject::where(function ($q) use ($id) {
+            if (is_numeric($id)) {
+                $q->where('id', (int) $id);
+            }
+            $q->orWhere('mongodb_id', (string) $id);
+        })->first();
     }
 
     protected function resolveUser($id)
     {
-        return User::where('id', $id)
-            ->orWhere('mongodb_id', $id)
-            ->first();
+        if (!$id) return null;
+        return User::where(function ($q) use ($id) {
+            if (is_numeric($id)) {
+                $q->where('id', (int) $id);
+            }
+            $q->orWhere('mongodb_id', (string) $id);
+        })->first();
     }
 
     /**

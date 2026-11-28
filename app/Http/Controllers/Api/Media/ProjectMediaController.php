@@ -14,16 +14,26 @@ class ProjectMediaController extends Controller
 {
     protected function resolveProject($id)
     {
+        if (!$id) return null;
         return MediaProject::with(['mentor', 'projectManager', 'creator', 'participants', 'tasks.user'])
-            ->where('id', $id)
-            ->orWhere('mongodb_id', $id)
+            ->where(function ($q) use ($id) {
+                if (is_numeric($id)) {
+                    $q->where('id', (int) $id);
+                }
+                $q->orWhere('mongodb_id', (string) $id);
+            })
             ->first();
     }
 
     protected function resolveUser($id)
     {
         if (!$id) return null;
-        return User::where('id', $id)->orWhere('mongodb_id', $id)->first();
+        return User::where(function ($q) use ($id) {
+            if (is_numeric($id)) {
+                $q->where('id', (int) $id);
+            }
+            $q->orWhere('mongodb_id', (string) $id);
+        })->first();
     }
 
     /**

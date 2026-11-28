@@ -17,9 +17,13 @@ class UserMediaController extends Controller
 {
     protected function resolveUser($id)
     {
-        return User::where('id', is_numeric($id) ? (int)$id : 0)
-            ->orWhere('mongodb_id', $id)
-            ->first();
+        if (!$id) return null;
+        return User::where(function ($q) use ($id) {
+            if (is_numeric($id)) {
+                $q->where('id', (int) $id);
+            }
+            $q->orWhere('mongodb_id', (string) $id);
+        })->first();
     }
 
     /**

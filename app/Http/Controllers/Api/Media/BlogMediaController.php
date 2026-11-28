@@ -14,11 +14,16 @@ class BlogMediaController extends Controller
 {
     protected function resolveBlog($idOrSlug)
     {
+        if (!$idOrSlug) return null;
         return MediaBlog::with(['user', 'userLikes', 'comments.user'])
-            ->where('id', is_numeric($idOrSlug) ? (int)$idOrSlug : 0)
-            ->orWhere('mongodb_id', $idOrSlug)
-            ->orWhere('slug', $idOrSlug)
-            ->orWhere('title', $idOrSlug)
+            ->where(function ($q) use ($idOrSlug) {
+                if (is_numeric($idOrSlug)) {
+                    $q->where('id', (int) $idOrSlug);
+                }
+                $q->orWhere('mongodb_id', (string) $idOrSlug)
+                    ->orWhere('slug', (string) $idOrSlug)
+                    ->orWhere('title', (string) $idOrSlug);
+            })
             ->first();
     }
 

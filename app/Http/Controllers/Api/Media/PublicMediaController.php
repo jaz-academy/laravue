@@ -139,9 +139,12 @@ class PublicMediaController extends Controller
     public function memberById($id)
     {
         try {
-            $user = User::where('id', $id)
-                ->orWhere('mongodb_id', $id)
-                ->first();
+            $user = User::where(function ($q) use ($id) {
+                if (is_numeric($id)) {
+                    $q->where('id', (int) $id);
+                }
+                $q->orWhere('mongodb_id', (string) $id);
+            })->first();
 
             if (!$user) {
                 return response()->json([
@@ -168,9 +171,12 @@ class PublicMediaController extends Controller
     public function tasksByMember($id)
     {
         try {
-            $user = User::where('id', $id)
-                ->orWhere('mongodb_id', $id)
-                ->first();
+            $user = User::where(function ($q) use ($id) {
+                if (is_numeric($id)) {
+                    $q->where('id', (int) $id);
+                }
+                $q->orWhere('mongodb_id', (string) $id);
+            })->first();
 
             if (!$user) {
                 return response()->json([
