@@ -193,9 +193,8 @@ class BlogMediaController extends Controller
             return response()->json(['success' => false, 'error' => 'Blog tidak ditemukan.'], 404);
         }
 
-        $isAdmin = $user->role >= 3;
-        if ($blog->user_id !== $user->id && !$isAdmin) {
-            return response()->json(['success' => false, 'error' => 'Hanya penulis atau admin yang dapat mengedit artikel ini.'], 403);
+        if ($blog->user_id !== $user->id) {
+            return response()->json(['success' => false, 'error' => 'Hanya penulis artikel ini yang dapat mengedit artikel atau mengganti cover.'], 403);
         }
 
         try {
